@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ติวสอบเข้า ม.1 | ยุพราชวิทยาลัย</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="weeks/week-01.js"></script>
+  <script defer src="weeks/week-01-quizzes.js"></script>
+  <script defer src="grading.js"></script>
+  <script defer src="lesson-visuals.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p>ห้องเรียนปกติ · เตรียมสอบปีการศึกษา 2570</p>
+      <h1>ติวสอบเข้า ม.1<br>โรงเรียนยุพราชวิทยาลัย</h1>
+      <label for="week">เลือกสัปดาห์</label>
+      <select id="week"></select>
+      <p id="week-meta"></p>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="card" aria-labelledby="progress-title">
+      <h2 id="progress-title">ความก้าวหน้าของฉัน</h2>
+      <div id="progress"></div>
+    </section>
+    <nav id="days" aria-label="ตารางเรียน 7 วัน"></nav>
+    <article id="lesson" class="card"></article>
+    <section id="practice" class="card" aria-labelledby="practice-title">
+      <h2 id="practice-title">แบบฝึกหัด</h2>
+      <p>อ่านบทเรียนและลองทำเองก่อน หากติดข้อไหน พิมพ์ “ไม่แน่ใจ” แล้วไปต่อ เมื่อส่งครบ จะเห็นคำตอบและวิธีคิดทุกข้อ</p>
+      <div id="quizzes"></div>
+    </section>
+    <footer>โจทย์จัดทำเพื่อฝึกเตรียมสอบ คะแนนใช้ดูความเข้าใจและวางแผนทบทวน</footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,73 @@
+* { box-sizing: border-box; }
+:root { color-scheme: light; --ink:#173033; --muted:#416066; --green:#005d54; --paper:#f3f7f3; --line:#ccded8; }
+body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.7 "Leelawadee UI",Tahoma,system-ui,sans-serif; }
+.wrap { width:min(920px, calc(100% - 32px)); margin:auto; }
+.hero { color:#fff; background:#093d39; padding:32px 0 24px; }
+.hero p { margin:.35em 0; color:#e0f4e8; }
+h1 { font-size:clamp(1.85rem,5vw,3rem); line-height:1.24; margin:.3em 0 .55em; }
+h2,h3,h4 { line-height:1.4; }
+.card { background:#fff; border:1px solid var(--line); border-radius:18px; margin:18px 0; padding:clamp(16px,4vw,32px); }
+.card > :first-child { margin-top:0; }
+nav { display:grid; grid-template-columns:repeat(auto-fit,minmax(100px,1fr)); gap:8px; }
+button,select,input { font:inherit; }
+button,select { border:1px solid var(--line); border-radius:9px; padding:7px 13px; color:var(--green); background:#fff; cursor:pointer; }
+button[aria-current="true"],button.primary { background:var(--green); color:white; border-color:var(--green); }
+:focus-visible { outline:3px solid #b46217; outline-offset:3px; }
+input[type=text] { display:block; width:100%; max-width:36rem; padding:8px 10px; border:1px solid #78958c; border-radius:8px; }
+details { border:1px solid var(--line); border-radius:10px; padding:10px 14px; margin:12px 0; }
+summary { cursor:pointer; font-weight:bold; }
+li { margin:.35em 0; }
+.quiz li { margin:1em 0; }
+.quiz label { display:block; }
+.feedback { border-left:3px solid var(--green); padding:6px 10px; margin:8px 0; background:#f0f7f2; }
+.feedback p { margin:.3em 0; }
+.status { font-weight:bold; }
+.status:not(:empty) { background:#eef7f1; border-radius:8px; padding:10px 14px; }
+.self-check, .reading { background:#f6faf7; }
+.lesson-figure { background:#f1f8f3; border:1px solid var(--line); border-radius:14px; padding:14px; margin:1.25em 0; }
+.lesson-figure figcaption { font-size:1.05rem; }
+.lesson-figure p { margin:.55em 0 0; }
+.diagram-flow, .diagram-cards { display:flex; flex-wrap:wrap; gap:8px; list-style:none; padding:0; margin:.7em 0; }
+.diagram-flow li, .diagram-cards li { flex:1 1 135px; margin:0; padding:8px 10px; background:white; border:1px solid var(--line); border-radius:8px; }
+.diagram-flow li strong::before { content:counter(list-item) ". "; color:var(--green); }
+.diagram-flow li span, .diagram-cards li span { display:block; }
+.fraction-row { display:grid; grid-template-columns:7em minmax(0,1fr); gap:8px; align-items:center; max-width:34rem; margin:8px 0; }
+.fraction-bar { display:flex; border:2px solid var(--green); border-radius:5px; overflow:hidden; }
+.fraction-bar span { flex:1; height:27px; background:white; }
+.fraction-bar span + span { border-left:1px solid var(--green); }
+.fraction-bar .filled { background:#51a988; }
+.number-line { height:60px; position:relative; margin:38px 18px 0; border-top:3px solid var(--green); }
+.number-line span { position:absolute; transform:translateX(-50%); font-size:.9rem; }
+.number-line .point { left:var(--x); top:-34px; color:var(--green); font-weight:bold; }
+.number-line .point::after { content:""; display:block; width:10px; height:10px; margin:4px auto 0; border-radius:50%; background:var(--green); }
+.number-line .left-end, .number-line .right-end { top:7px; }
+.number-line .right-end { left:100%; }
+.cell-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr)); gap:10px; margin:12px 0; }
+.cell-grid > div { background:white; border:1px solid var(--line); border-radius:8px; padding:10px; text-align:center; }
+.cell { width:160px; max-width:100%; height:105px; margin:10px auto; position:relative; }
+.plant-cell { border:5px solid #24744e; border-radius:16px; box-shadow:inset 0 0 0 3px #75a983; background:#e0f5da; }
+.animal-cell { width:125px; border:4px solid #bc6380; border-radius:57% 43% 45% 55%; background:#fbe5ee; }
+.cell i { position:absolute; display:grid; place-items:center; font-style:normal; font-weight:bold; border-radius:50%; }
+.nucleus { width:34px; height:29px; left:18%; top:27%; background:#d7c4ef; color:#38234f; }
+.vacuole { width:39%; height:51%; right:15%; top:24%; background:#b9e1f2; color:#154157; }
+.chloroplast { width:24px; height:17px; background:#b2dc93; color:#204b2b; }
+.c1 { left:15%; bottom:10%; }
+.c2 { right:10%; top:5%; }
+.animal-cell .nucleus { left:42%; top:32%; }
+.plant-diagram { position:relative; height:90px; width:100px; margin:8px auto; }
+.plant-stem { position:absolute; width:6px; height:54px; border-radius:4px; left:47px; top:8px; background:#24744e; }
+.plant-leaves::before, .plant-leaves::after { content:""; position:absolute; z-index:1; width:33px; height:16px; background:#3a9665; top:15px; }
+.plant-leaves::before { left:18px; border-radius:5px 20px 5px 20px; transform:rotate(20deg); }
+.plant-leaves::after { right:17px; top:8px; border-radius:20px 5px 20px 5px; transform:rotate(-20deg); }
+.plant-roots { position:absolute; width:100%; height:32px; bottom:0; border-top:2px solid #a87c53; }
+.plant-roots::before, .plant-roots::after { content:""; position:absolute; top:4px; left:40px; width:26px; height:21px; border-left:3px solid #a87c53; transform:rotate(28deg); }
+.plant-roots::after { left:54px; transform:rotate(-28deg); }
+.math { font:1.06rem/1.7 system-ui,sans-serif; white-space:pre-line; overflow-wrap:anywhere; padding:10px 14px; background:#eef7f1; border-radius:8px; }
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; }
+th,td { border-bottom:1px solid var(--line); text-align:left; padding:6px 9px; }
+th { background:#eef7f1; }
+progress { width:100%; accent-color:var(--green); }
+footer { padding:8px 0 26px; color:var(--muted); }
+@media(max-width:420px) { nav { grid-template-columns:repeat(3,1fr); } }
+
