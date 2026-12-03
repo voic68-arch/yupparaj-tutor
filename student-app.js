@@ -100,18 +100,29 @@
     panel.innerHTML = "<summary>" + escape(group.title) + " · " + count + " ข้อ</summary>" +
       '<p class="status" role="status"></p>' + passages +
       '<form autocomplete="off"><ol>' + group.questions.map((question, index) =>
-        '<li><label>' + escape(question.prompt) + '<input type="text" name="q' + index +
-        '" required maxlength="500" pattern=".*\\S.*"></label></li>').join("") +
+        '<li><fieldset class="choice-question"><legend>' + escape(question.prompt) + '</legend>' +
+        question.choices.map((choice, option) =>
+          '<label class="choice-option"><input type="radio" name="q' + index + '" value="' + escape(choice) + '" required>' +
+          '<span class="choice-letter" aria-hidden="true">' + ["ก", "ข", "ค", "ง"][option] + '.</span><span>' +
+          escape(choice) + '</span></label>').join("") + '</fieldset></li>').join("") +
       '</ol><button class="primary" type="submit">บันทึกคำตอบ</button> ' +
       '<button type="button" class="download-set" hidden>ดาวน์โหลดไฟล์คำตอบชุดนี้</button></form>';
     const form = panel.querySelector("form");
-    const fields = [...form.querySelectorAll('input[type="text"]')];
+    const fields = [...form.querySelectorAll("fieldset")].map(field => [...field.querySelectorAll('input[type="radio"]')]);
     const status = panel.querySelector(".status");
     const download = panel.querySelector(".download-set");
     const previous = savedAnswers(group);
     if (previous) {
-      fields.forEach((field,index) => { field.value = previous.responses[index] || ""; });
-      status.textContent = "บันทึกคำตอบชุดนี้แล้ว";
+      let unmatched = 0;
+      fields.forEach((field,index) => {
+        const saved = previous.responses[index];
+        const option = field.find(input => input.value === saved);
+        if (option) option.checked = true;
+        else if (saved) unmatched++;
+      });
+      status.textContent = unmatched
+        ? "ดาวน์โหลดคำตอบแบบพิมพ์เดิมได้ หากต้องการบันทึกแบบเลือกตอบ ให้เลือกใหม่ในข้อที่ยังว่าง"
+        : "บันทึกคำตอบชุดนี้แล้ว";
       download.hidden = false;
     }
     form.addEventListener("input", () => {
@@ -120,7 +131,7 @@
     });
     form.addEventListener("submit", event => {
       event.preventDefault();
-      const responses = fields.map(field => field.value.trim());
+      const responses = fields.map(field => field.find(input => input.checked)?.value);
       if (responses.some(value => !value)) return;
       (records[week.id] ??= {})[group.id] = {submittedAt:new Date().toISOString(),responses};
       status.textContent = "บันทึกคำตอบแล้ว กดดาวน์โหลดไฟล์คำตอบและส่งให้ผู้ปกครองตรวจ";

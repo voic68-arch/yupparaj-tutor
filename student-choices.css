@@ -1,0 +1,22 @@
+.quiz form > ol > li { padding: 5px 0; }
+.choice-question { min-width: 0; margin: 0; padding: .45rem 0 0; border: 0; }
+.choice-question legend { padding: 0; font-weight: 650; }
+.quiz .choice-option {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: .55rem;
+  min-height: 44px;
+  margin: .35rem 0;
+  padding: .42rem .7rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.choice-option:hover,
+.choice-option:focus-within { border-color: var(--green); }
+.choice-option:has(input:checked) { border-color: var(--green); background: #eef7f1; }
+.choice-option input[type=radio] { margin: 0; accent-color: var(--green); }
+.choice-letter { font-weight: 650; }
