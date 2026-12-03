@@ -84,33 +84,70 @@
   }
 
   function renderProgress() {
-    const done = week.quizzes.filter(savedAnswers).length;
+    const done = week.quizzes.filter(group => savedAnswers(group)?.responses.length === group.questions.length).length;
     $("progress").innerHTML = "<p>บันทึกแล้ว " + done + "/" + week.quizzes.length + " ชุด</p>" +
-      (done ? '<button type="button" id="download-saved">ดาวน์โหลดคำตอบที่บันทึกทั้งหมด</button>' : "");
+      (week.quizzes.some(savedAnswers) ? '<button type="button" id="download-saved">ดาวน์โหลดคำตอบที่บันทึกทั้งหมด</button>' : "");
     $("download-saved")?.addEventListener("click", () => downloadAnswers(week.quizzes));
   }
 
   function renderQuiz(group) {
     const panel = document.createElement("details");
     const count = group.questions.length;
+    const levels = [...new Set(group.questions.map(question => question.level))];
     const passages = group.passages?.map(passage =>
       '<details class="reading"><summary>' + escape(passage.title) + "</summary>" +
       lessonMarkup(passage.body) + "</details>").join("") || "";
-    panel.className = "quiz";
-    panel.innerHTML = "<summary>" + escape(group.title) + " · " + count + " ข้อ</summary>" +
-      '<p class="status" role="status"></p>' + passages +
-      '<form autocomplete="off"><ol>' + group.questions.map((question, index) =>
+    const items = group.questions.map((question, index) =>
         '<li><fieldset class="choice-question"><legend>' + escape(question.prompt) + '</legend>' +
         question.choices.map((choice, option) =>
           '<label class="choice-option"><input type="radio" name="q' + index + '" value="' + escape(choice) + '" required>' +
           '<span class="choice-letter" aria-hidden="true">' + ["ก", "ข", "ค", "ง"][option] + '.</span><span>' +
-          escape(choice) + '</span></label>').join("") + '</fieldset></li>').join("") +
-      '</ol><button class="primary" type="submit">บันทึกคำตอบ</button> ' +
+          escape(choice) + '</span></label>').join("") +
+          '<div class="answer-review feedback" tabindex="-1" hidden></div></fieldset></li>');
+    const sections = levels.map(level => {
+      const start = group.questions.findIndex(question => question.level === level);
+      const matching = items.filter((_,index) => group.questions[index].level === level);
+      return '<section class="practice-level"><h3>ระดับ' + escape(level) + ' · ' + matching.length +
+        ' ข้อ</h3><ol start="' + (start+1) + '">' + matching.join("") + '</ol></section>';
+    }).join("");
+    panel.className = "quiz";
+    panel.innerHTML = "<summary>" + escape(group.title) + " · " + count + " ข้อ</summary>" +
+      '<p class="status" role="status" tabindex="-1"></p>' +
+      '<button type="button" class="jump-wrong" hidden>ไปข้อแรกที่ต้องทบทวน</button>' + passages +
+      '<form autocomplete="off">' + sections + '<button class="primary" type="submit">ตรวจคำตอบ</button> ' +
       '<button type="button" class="download-set" hidden>ดาวน์โหลดไฟล์คำตอบชุดนี้</button></form>';
     const form = panel.querySelector("form");
     const fields = [...form.querySelectorAll("fieldset")].map(field => [...field.querySelectorAll('input[type="radio"]')]);
+    const reviews = [...form.querySelectorAll(".answer-review")];
     const status = panel.querySelector(".status");
     const download = panel.querySelector(".download-set");
+    const jump = panel.querySelector(".jump-wrong");
+    let firstWrong;
+    function reportResult(responses) {
+      const flags = group.questions.map((question,index) => {
+        const right = window.studyGrading.correct(responses[index],question.answers,group.subject === "math");
+        const review = reviews[index];
+        review.hidden = right;
+        if (right) {
+          review.replaceChildren();
+        } else {
+          review.innerHTML = '<strong>ข้อนี้ต้องทบทวน</strong><p><strong>คำตอบที่เลือก</strong> ' +
+            escape(responses[index]) + '</p><p><strong>คำตอบที่ถูก</strong> ' + escape(question.answers[0]) +
+            '</p><ol><li><strong>เริ่มจาก</strong> ' + escape(question.start) +
+            '</li><li><strong>ลงมือคิด</strong> ' + escape(question.explanation) +
+            '</li><li><strong>ตรวจคำตอบ</strong> ' + escape(question.check) + '</li></ol>';
+        }
+        return right;
+      });
+      const levelsScore = levels.map(level => {
+        const indices = group.questions.flatMap((question,index) => question.level === level ? [index] : []);
+        return level + " " + indices.filter(index => flags[index]).length + "/" + indices.length;
+      }).join(" · ");
+      status.textContent = "คะแนน " + flags.filter(Boolean).length + "/" + count + " · " + levelsScore;
+      firstWrong = reviews[flags.indexOf(false)];
+      jump.hidden = !firstWrong;
+    }
+    jump.addEventListener("click", () => firstWrong?.focus());
     const previous = savedAnswers(group);
     if (previous) {
       let unmatched = 0;
@@ -120,26 +157,27 @@
         if (option) option.checked = true;
         else if (saved) unmatched++;
       });
-      status.textContent = unmatched
-        ? "ดาวน์โหลดคำตอบแบบพิมพ์เดิมได้ หากต้องการบันทึกแบบเลือกตอบ ให้เลือกใหม่ในข้อที่ยังว่าง"
-        : "บันทึกคำตอบชุดนี้แล้ว";
+      if (!unmatched && previous.responses.length === count) reportResult(previous.responses);
+      else status.textContent = "โหลดคำตอบเก่าแล้ว · เลือกข้อที่ยังว่างให้ครบก่อนตรวจอีกครั้ง";
       download.hidden = false;
     }
     form.addEventListener("input", () => {
-      status.textContent = "แก้ไขแล้ว กดบันทึกคำตอบก่อนดาวน์โหลด";
+      status.textContent = "แก้ไขแล้ว เมื่อเลือกครบให้กดตรวจคำตอบอีกครั้ง";
       download.hidden = true;
+      jump.hidden = true;
+      reviews.forEach(review => { review.hidden = true; });
     });
     form.addEventListener("submit", event => {
       event.preventDefault();
       const responses = fields.map(field => field.find(input => input.checked)?.value);
       if (responses.some(value => !value)) return;
       (records[week.id] ??= {})[group.id] = {submittedAt:new Date().toISOString(),responses};
-      status.textContent = "บันทึกคำตอบแล้ว กดดาวน์โหลดไฟล์คำตอบและส่งให้ผู้ปกครองตรวจ";
+      reportResult(responses);
       try { localStorage.setItem(storageKey, JSON.stringify(records)); }
-      catch { status.textContent = "เก็บคำตอบบนเครื่องนี้ไม่ได้ กรุณาดาวน์โหลดไฟล์ก่อนปิดหน้า"; }
+      catch { status.textContent += " · เก็บบนเครื่องไม่ได้ กรุณาดาวน์โหลดคำตอบก่อนปิดหน้า"; }
       download.hidden = false;
       renderProgress();
-      download.focus();
+      status.focus();
     });
     download.addEventListener("click", () => downloadAnswers([group]));
     return panel;

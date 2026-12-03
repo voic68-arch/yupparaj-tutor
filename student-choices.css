@@ -1,4 +1,9 @@
-.quiz form > ol > li { padding: 5px 0; }
+.quiz .practice-level > ol > li { padding: 5px 0; }
+.practice-level { border-top: 1px solid var(--line); margin-top: 1rem; }
+.answer-review { margin-top: .7rem; background: #fff3e8; border-color: #a44828; }
+.answer-review p { margin: .35rem 0; }
+.answer-review ol { margin: .45rem 0; padding-inline-start: 1.4rem; }
+.quiz .answer-review li { margin: .35rem 0; }
 .choice-question { min-width: 0; margin: 0; padding: .45rem 0 0; border: 0; }
 .choice-question legend { padding: 0; font-weight: 650; }
 .quiz .choice-option {
